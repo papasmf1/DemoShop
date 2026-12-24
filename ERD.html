@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>DemoShop ERD</title>
+<style>body{font-family:-apple-system,sans-serif;margin:24px;background:#fff}h1{font-size:20px}</style>
+</head><body><h1>DemoShop ERD</h1>
+<pre class="mermaid">
+erDiagram
+    Categories ||--o{ Products : "분류"
+    Customers ||--o{ Orders : "주문"
+    Orders ||--|{ OrderDetails : "포함"
+    Products ||--o{ OrderDetails : "판매"
+    Customers ||--o{ CartItems : "담기"
+    Products ||--o{ CartItems : "담김"
+
+    Categories {
+        int cateID PK
+        string cateName UK
+        string cateDesc
+        int sortOrder
+        datetime createdAt
+        datetime updatedAt
+    }
+    Products {
+        int prodID PK
+        int cateID FK
+        string prodName
+        string prodDesc
+        int prodPrice
+        int stock
+        string prodImage
+        boolean isActive
+        datetime createdAt
+        datetime updatedAt
+    }
+    Customers {
+        int custID PK
+        string custLoginId UK
+        string custPwdHash
+        string custName
+        string custAddr
+        datetime createdAt
+        datetime updatedAt
+    }
+    Orders {
+        int orderID PK
+        int custID FK
+        datetime orderDate
+        int totalAmount
+        string shipAddr
+        string status
+        datetime updatedAt
+    }
+    OrderDetails {
+        int orderID PK, FK
+        int prodID PK, FK
+        string prodName
+        int qty
+        int price
+    }
+    CartItems {
+        int custID PK, FK
+        int prodID PK, FK
+        int qty
+        datetime createdAt
+        datetime updatedAt
+    }
+    Employees {
+        int empId PK
+        string empLoginId UK
+        string empPwdHash
+        string empName
+        string empTitle
+        string role
+        boolean isActive
+        datetime createdAt
+        datetime updatedAt
+    }
+</pre>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: "default", er: { useMaxWidth: false } });
+</script></body></html>

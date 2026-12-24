@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Categories {
+  cateID    Int        @id @default(autoincrement())
+  cateName  String     @unique
+  cateDesc  String?
+  sortOrder Int        @default(0)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @default(now()) @updatedAt
+  products  Products[]
+}
+
+model Products {
+  prodID    Int            @id @default(autoincrement())
+  cateID    Int
+  category  Categories     @relation(fields: [cateID], references: [cateID], onDelete: Restrict)
+  prodName  String
+  prodDesc  String         @default("")
+  prodPrice Int
+  stock     Int            @default(0)
+  prodImage String?
+  isActive  Boolean        @default(true)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @default(now()) @updatedAt
+  details   OrderDetails[]
+  carts     CartItems[]
+
+  @@index([cateID, isActive])
+  @@index([isActive, createdAt])
+}
+
+model Customers {
+  custID      Int         @id @default(autoincrement())
+  custLoginId String      @unique
+  custPwdHash String
+  custName    String
+  custAddr    String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @default(now()) @updatedAt
+  orders      Orders[]
+  cart        CartItems[]
+}
+
+model Orders {
+  orderID     Int            @id @default(autoincrement())
+  custID      Int
+  customer    Customers      @relation(fields: [custID], references: [custID], onDelete: Restrict)
+  orderDate   DateTime       @default(now())
+  totalAmount BigInt
+  shipAddr    String
+  status      String         @default("PENDING")
+  updatedAt   DateTime       @default(now()) @updatedAt
+  details     OrderDetails[]
+
+  @@index([custID, orderDate])
+  @@index([status, orderDate])
+}
+
+model OrderDetails {
+  orderID  Int
+  prodID   Int
+  order    Orders   @relation(fields: [orderID], references: [orderID], onDelete: Cascade)
+  product  Products @relation(fields: [prodID], references: [prodID], onDelete: Restrict)
+  prodName String
+  qty      Int
+  price    Int
+
+  @@id([orderID, prodID])
+  @@index([prodID])
+}
+
+model CartItems {
+  custID    Int
+  prodID    Int
+  customer  Customers @relation(fields: [custID], references: [custID], onDelete: Cascade)
+  product   Products  @relation(fields: [prodID], references: [prodID], onDelete: Cascade)
+  qty       Int       @default(1)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now()) @updatedAt
+
+  @@id([custID, prodID])
+  @@index([prodID])
+}
+
+model Employees {
+  empId      Int      @id @default(autoincrement())
+  empLoginId String   @unique
+  empPwdHash String
+  empName    String
+  empTitle   String?
+  role       String   @default("STAFF")
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+}
